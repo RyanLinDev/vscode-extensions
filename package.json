@@ -1,0 +1,104 @@
+{
+  "name": "command-shelf",
+  "displayName": "命令架",
+  "description": "把 VSCode 命令收藏成条目：右键即用，可增删、可绑快捷键。",
+  "version": "0.1.0",
+  "publisher": "ryanlin",
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "commandShelf.open",
+        "title": "命令架…"
+      },
+      {
+        "command": "commandShelf.run",
+        "title": "命令架：运行指定条目"
+      },
+      {
+        "command": "commandShelf.add",
+        "title": "命令架：新增"
+      },
+      {
+        "command": "commandShelf.edit",
+        "title": "命令架：编辑"
+      },
+      {
+        "command": "commandShelf.remove",
+        "title": "命令架：删除"
+      },
+      {
+        "command": "commandShelf.bindKey",
+        "title": "命令架：绑定快捷键"
+      },
+      {
+        "command": "commandShelf.export",
+        "title": "命令架：导出"
+      },
+      {
+        "command": "commandShelf.import",
+        "title": "命令架：导入"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "commandShelf.open",
+          "group": "z_commandShelf@1",
+          "when": "editorTextFocus"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "commandShelf.open",
+          "group": "z_commandShelf@1",
+          "when": "config.commandShelf.showInExplorer"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "commandShelf.run",
+          "when": "false"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "命令架",
+      "properties": {
+        "commandShelf.confirmDelete": {
+          "type": "boolean",
+          "default": true,
+          "description": "删除命令前弹出确认框。"
+        },
+        "commandShelf.showInExplorer": {
+          "type": "boolean",
+          "default": true,
+          "description": "在资源管理器右键菜单中显示入口。"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "test": "node test/smoke.js",
+    "package": "vsce package --allow-missing-repository --skip-license"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^3.2.0",
+    "typescript": "^5.6.0"
+  }
+}
