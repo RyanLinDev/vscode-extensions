@@ -61,7 +61,7 @@ const store = new CommandStore(context, out);
 assert.strictEqual(store.all().length, 0, 'starts empty');
 
 const added = store.add(
-  { name: '转到定义', command: 'editor.action.revealDefinition', group: '导航' },
+  { name: 'Go to Definition', command: 'editor.action.revealDefinition', group: 'Navigation' },
   'global',
 );
 const globalFile = path.join(globalDir, 'command-shelf.json');
@@ -70,20 +70,20 @@ assert.strictEqual(JSON.parse(fs.readFileSync(globalFile, 'utf8')).commands.leng
 
 const reloaded = new CommandStore(context, out);
 assert.strictEqual(reloaded.all().length, 1, 'reloads one entry');
-assert.strictEqual(reloaded.all()[0].name, '转到定义');
+assert.strictEqual(reloaded.all()[0].name, 'Go to Definition');
 assert.strictEqual(reloaded.all()[0].scope, 'global');
 
-reloaded.update({ ...reloaded.all()[0], name: '转到定义（改）' });
-assert.strictEqual(new CommandStore(context, out).all()[0].name, '转到定义（改）');
+reloaded.update({ ...reloaded.all()[0], name: 'Go to Definition (edited)' });
+assert.strictEqual(new CommandStore(context, out).all()[0].name, 'Go to Definition (edited)');
 
 fs.writeFileSync(globalFile, '{ broken json', 'utf8');
 const corrupt = new CommandStore(context, out);
 assert.strictEqual(corrupt.all().length, 0, 'corrupt file degrades to empty');
-assert.ok(logs.some(line => line.includes('[警告]')), 'corrupt file logged a warning');
+assert.ok(logs.some(line => line.includes('[warn]')), 'corrupt file logged a warning');
 
 vscode.workspace.workspaceFolders = [{ uri: { fsPath: wsDir } }];
 const wsStore = new CommandStore(context, out);
-wsStore.add({ name: '拆分编辑器', command: 'workbench.action.splitEditor' }, 'workspace');
+wsStore.add({ name: 'Split Editor', command: 'workbench.action.splitEditor' }, 'workspace');
 const wsFile = path.join(wsDir, '.vscode', 'command-shelf.json');
 assert.ok(fs.existsSync(wsFile), 'workspace file written');
 assert.strictEqual(new CommandStore(context, out).all().filter(c => c.scope === 'workspace').length, 1);

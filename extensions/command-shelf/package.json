@@ -1,7 +1,7 @@
 {
   "name": "command-shelf",
-  "displayName": "命令架",
-  "description": "把 VSCode 命令收藏成条目：右键即用，可增删、可绑快捷键。",
+  "displayName": "Command Shelf",
+  "description": "Save VSCode commands as named entries: run them from the right-click menu, edit or delete them, and bind keyboard shortcuts.",
   "version": "0.1.0",
   "publisher": "ryanlin",
   "license": "MIT",
@@ -20,35 +20,35 @@
     "commands": [
       {
         "command": "commandShelf.open",
-        "title": "命令架…"
+        "title": "Command Shelf…"
       },
       {
         "command": "commandShelf.run",
-        "title": "命令架：运行指定条目"
+        "title": "Command Shelf: Run Entry"
       },
       {
         "command": "commandShelf.add",
-        "title": "命令架：新增"
+        "title": "Command Shelf: Add"
       },
       {
         "command": "commandShelf.edit",
-        "title": "命令架：编辑"
+        "title": "Command Shelf: Edit"
       },
       {
         "command": "commandShelf.remove",
-        "title": "命令架：删除"
+        "title": "Command Shelf: Delete"
       },
       {
         "command": "commandShelf.bindKey",
-        "title": "命令架：绑定快捷键"
+        "title": "Command Shelf: Bind Key"
       },
       {
         "command": "commandShelf.export",
-        "title": "命令架：导出"
+        "title": "Command Shelf: Export"
       },
       {
         "command": "commandShelf.import",
-        "title": "命令架：导入"
+        "title": "Command Shelf: Import"
       }
     ],
     "menus": {
@@ -74,17 +74,17 @@
       ]
     },
     "configuration": {
-      "title": "命令架",
+      "title": "Command Shelf",
       "properties": {
         "commandShelf.confirmDelete": {
           "type": "boolean",
           "default": true,
-          "description": "删除命令前弹出确认框。"
+          "description": "Show a confirmation before deleting an entry."
         },
         "commandShelf.showInExplorer": {
           "type": "boolean",
           "default": true,
-          "description": "在资源管理器右键菜单中显示入口。"
+          "description": "Show the entry in the Explorer context menu."
         }
       }
     }

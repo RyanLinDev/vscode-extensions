@@ -174,11 +174,11 @@ export class CommandStore implements vscode.Disposable {
           scope,
         });
       }
-      this.out.appendLine(`[加载] ${scope === 'global' ? '全局' : '工作区'} ${result.length} 条 ← ${file}`);
+      this.out.appendLine(`[load] ${scope} ${result.length} entries <- ${file}`);
       return result;
     } catch (err) {
       this.out.appendLine(
-        `[警告] 无法解析 ${file}：${err instanceof Error ? err.message : String(err)}`,
+        `[warn] cannot parse ${file}: ${err instanceof Error ? err.message : String(err)}`,
       );
       return [];
     }
@@ -194,7 +194,7 @@ export class CommandStore implements vscode.Disposable {
       ({ scope: _scope, ...rest }) => rest,
     );
     fs.writeFileSync(file, JSON.stringify({ version: 1, commands: list }, null, 2), 'utf8');
-    this.out.appendLine(`[保存] ${scope === 'global' ? '全局' : '工作区'} ${list.length} 条 → ${file}`);
+    this.out.appendLine(`[save] ${scope} ${list.length} entries -> ${file}`);
     this.changed.fire();
   }
 }

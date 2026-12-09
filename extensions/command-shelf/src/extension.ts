@@ -3,7 +3,7 @@ import { CommandStore } from './store';
 import * as ui from './ui';
 
 export function activate(context: vscode.ExtensionContext): void {
-  const out = vscode.window.createOutputChannel('命令架');
+  const out = vscode.window.createOutputChannel('Command Shelf');
   const store = new CommandStore(context, out);
   context.subscriptions.push(out, store);
 
@@ -28,10 +28,10 @@ export function activate(context: vscode.ExtensionContext): void {
             ),
           );
         } catch (err) {
-          out.appendLine(`[警告] 注册动态命令失败 ${cmd.id}：${String(err)}`);
+          out.appendLine(`[warn] failed to register dynamic command ${cmd.id}: ${String(err)}`);
         }
       }
-      out.appendLine(`[动态命令] 已刷新，共 ${dynamic.length} 条`);
+      out.appendLine(`[dynamic] refreshed ${dynamic.length} commands`);
     }, 80);
   };
 
@@ -46,7 +46,7 @@ export function activate(context: vscode.ExtensionContext): void {
         const id = typeof arg === 'string' ? arg : arg?.id;
         const cmd = id ? store.find(id) : undefined;
         if (!cmd) {
-          void vscode.window.showErrorMessage('没有找到对应的自定义命令');
+          void vscode.window.showErrorMessage('No matching shelf command found.');
           return undefined;
         }
         return ui.runEntry(cmd);
@@ -76,9 +76,9 @@ export function activate(context: vscode.ExtensionContext): void {
     },
   );
 
-  out.appendLine('[启动] 命令架已激活');
+  out.appendLine('[start] Command Shelf activated');
 }
 
 export function deactivate(): void {
-  // nothing to clean up beyond the disposables registered above
+  // Nothing to clean up beyond the disposables registered above.
 }

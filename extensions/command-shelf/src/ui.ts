@@ -11,10 +11,10 @@ const KEY = 2;
 const DEL = 3;
 
 const BUTTONS: vscode.QuickInputButton[] = [
-  { iconPath: new vscode.ThemeIcon('play'), tooltip: '运行' },
-  { iconPath: new vscode.ThemeIcon('edit'), tooltip: '编辑' },
-  { iconPath: new vscode.ThemeIcon('keyboard'), tooltip: '绑定快捷键' },
-  { iconPath: new vscode.ThemeIcon('trash'), tooltip: '删除' },
+  { iconPath: new vscode.ThemeIcon('play'), tooltip: 'Run' },
+  { iconPath: new vscode.ThemeIcon('edit'), tooltip: 'Edit' },
+  { iconPath: new vscode.ThemeIcon('keyboard'), tooltip: 'Bind key' },
+  { iconPath: new vscode.ThemeIcon('trash'), tooltip: 'Delete' },
 ];
 
 interface Item extends vscode.QuickPickItem {
@@ -68,8 +68,8 @@ export async function showMainPicker(store: CommandStore): Promise<void> {
 function pickOnce(store: CommandStore): Promise<Result | undefined> {
   return new Promise(resolve => {
     const qp = vscode.window.createQuickPick<Item>();
-    qp.title = '命令架';
-    qp.placeholder = '搜索名字或命令 ID，回车运行；右侧按钮可编辑 / 绑键 / 删除';
+    qp.title = 'Command Shelf';
+    qp.placeholder = 'Search by name or command ID, Enter to run; buttons: edit / bind key / delete';
     qp.matchOnDescription = true;
     qp.matchOnDetail = true;
     qp.ignoreFocusOut = true;
@@ -145,16 +145,16 @@ function buildItems(store: CommandStore): Item[] {
 
   if (!items.length) {
     items.push({
-      label: '$(info) 还没有命令，先新增一条',
+      label: '$(info) No commands yet. Add one to get started.',
       action: 'add',
       alwaysShow: true,
     });
   }
 
   items.push({ label: '', kind: vscode.QuickPickItemKind.Separator });
-  items.push({ label: '$(add) 新增命令…', action: 'add', alwaysShow: true });
+  items.push({ label: '$(add) Add command…', action: 'add', alwaysShow: true });
   items.push({
-    label: '$(arrow-down) 导入…   $(arrow-up) 导出…',
+    label: '$(arrow-down) Import…   $(arrow-up) Export…',
     action: 'io',
     alwaysShow: true,
   });
@@ -166,9 +166,9 @@ function describe(cmd: CustomCommand): string {
   if (cmd.group) {
     parts.push(cmd.group);
   }
-  parts.push(cmd.scope === 'workspace' ? '工作区' : '全局');
+  parts.push(cmd.scope === 'workspace' ? 'Workspace' : 'Global');
   if (cmd.args?.length) {
-    parts.push(`参数 ${JSON.stringify(cmd.args)}`);
+    parts.push(`args ${JSON.stringify(cmd.args)}`);
   }
   return parts.join(' · ');
 }
@@ -176,8 +176,8 @@ function describe(cmd: CustomCommand): string {
 function sortCommands(list: CustomCommand[]): CustomCommand[] {
   return [...list].sort(
     (a, b) =>
-      (a.group ?? '~').localeCompare(b.group ?? '~', 'zh') ||
-      a.name.localeCompare(b.name, 'zh'),
+      (a.group ?? '~').localeCompare(b.group ?? '~') ||
+      a.name.localeCompare(b.name),
   );
 }
 
@@ -186,7 +186,7 @@ export async function runEntry(cmd: CustomCommand): Promise<void> {
     await vscode.commands.executeCommand(cmd.command, ...(cmd.args ?? []));
   } catch (err) {
     void vscode.window.showErrorMessage(
-      `「${cmd.name}」执行失败：${cmd.command} — ${err instanceof Error ? err.message : String(err)}`,
+      `Failed to run "${cmd.name}" (${cmd.command}): ${err instanceof Error ? err.message : String(err)}`,
     );
   }
 }
@@ -197,12 +197,12 @@ export async function addCommand(store: CommandStore): Promise<void> {
     return;
   }
   const name = await vscode.window.showInputBox({
-    title: '新增命令 · 名称',
-    prompt: '显示在右键菜单和命令面板里的名字',
+    title: 'Add Command · Name',
+    prompt: 'The name shown in the context menu and Command Palette',
     value: picked.title ?? '',
     valueSelection: [0, (picked.title ?? '').length],
     ignoreFocusOut: true,
-    validateInput: value => (value.trim() ? undefined : '名称不能为空'),
+    validateInput: value => (value.trim() ? undefined : 'Name cannot be empty'),
   });
   if (name === undefined) {
     return;
@@ -215,7 +215,7 @@ export async function addCommand(store: CommandStore): Promise<void> {
   const cmd: NewCommand = { name: finalName, command: picked.command, group: picked.group };
   store.add(cmd, scope);
   void vscode.window.showInformationMessage(
-    `已新增「${finalName}」（${scope === 'global' ? '全局' : '工作区'}）`,
+    `Added "${finalName}" (${scope === 'global' ? 'global' : 'workspace'})`,
   );
 }
 
@@ -243,12 +243,12 @@ async function pickCommandId(): Promise<
     { label: '', kind: vscode.QuickPickItemKind.Separator },
     ...rest.map(id => ({ label: id, commandId: id })),
     { label: '', kind: vscode.QuickPickItemKind.Separator },
-    { label: '$(pencil) 手动输入命令 ID…', manual: true, alwaysShow: true },
+    { label: '$(pencil) Enter command ID manually…', manual: true, alwaysShow: true },
   ];
 
   const picked = await vscode.window.showQuickPick(items, {
-    title: '新增命令 · 选择 VSCode 命令',
-    placeHolder: '搜索中文名或命令 ID（例如 revealDefinition）',
+    title: 'Add Command · Select a VSCode command',
+    placeHolder: 'Search by title or command ID (for example revealDefinition)',
     matchOnDescription: true,
     matchOnDetail: true,
     ignoreFocusOut: true,
@@ -258,11 +258,11 @@ async function pickCommandId(): Promise<
   }
   if (picked.manual) {
     const id = await vscode.window.showInputBox({
-      title: '命令 ID',
+      title: 'Command ID',
       placeHolder: 'editor.action.revealDefinition',
       ignoreFocusOut: true,
       validateInput: value =>
-        all.includes(value.trim()) ? undefined : '当前环境没有这个命令 ID',
+        all.includes(value.trim()) ? undefined : 'This command ID is not available',
     });
     return id ? { command: id.trim() } : undefined;
   }
@@ -279,24 +279,24 @@ async function pickScope(): Promise<Scope | undefined> {
   }
   const items: vscode.QuickPickItem[] = [
     {
-      label: '全局',
-      description: '所有项目可用',
-      detail: '保存在扩展的全局存储里',
+      label: 'Global',
+      description: 'Available in all projects',
+      detail: 'Stored in the extension global storage',
     },
     {
-      label: '当前工作区',
+      label: 'Current Workspace',
       description: '.vscode/command-shelf.json',
-      detail: '只在当前文件夹可见，可随仓库提交',
+      detail: 'Visible only in this folder; safe to commit',
     },
   ];
   const picked = await vscode.window.showQuickPick(items, {
-    title: '保存到',
+    title: 'Save to',
     ignoreFocusOut: true,
   });
   if (!picked) {
     return undefined;
   }
-  return picked.label === '全局' ? 'global' : 'workspace';
+  return picked.label === 'Global' ? 'global' : 'workspace';
 }
 
 function uniqueName(store: CommandStore, base: string, scope: Scope): string {
@@ -319,7 +319,7 @@ function uniqueName(store: CommandStore, base: string, scope: Scope): string {
 export async function editCommand(store: CommandStore, id?: string): Promise<void> {
   let cmd = id ? store.find(id) : undefined;
   if (!cmd) {
-    cmd = await pickEntry(store, '编辑命令 · 选择条目');
+    cmd = await pickEntry(store, 'Edit Command · Select an entry');
   }
   if (!cmd) {
     return;
@@ -327,54 +327,54 @@ export async function editCommand(store: CommandStore, id?: string): Promise<voi
 
   for (;;) {
     const fields: vscode.QuickPickItem[] = [
-      { label: '名称', description: cmd.name },
-      { label: '命令 ID', description: cmd.command },
-      { label: '参数', description: cmd.args?.length ? JSON.stringify(cmd.args) : '（无）' },
-      { label: '分组', description: cmd.group ?? '（无）' },
+      { label: 'Name', description: cmd.name },
+      { label: 'Command ID', description: cmd.command },
+      { label: 'Arguments', description: cmd.args?.length ? JSON.stringify(cmd.args) : '(none)' },
+      { label: 'Group', description: cmd.group ?? '(none)' },
       {
-        label: `移动到${cmd.scope === 'global' ? '工作区' : '全局'}`,
+        label: `Move to ${cmd.scope === 'global' ? 'Workspace' : 'Global'}`,
         description:
-          cmd.scope === 'global' ? '改为仅当前工作区可见' : '改为所有项目可用',
+          cmd.scope === 'global' ? 'Only visible in the current folder' : 'Available in all projects',
       },
-      { label: '$(check) 完成' },
+      { label: '$(check) Done' },
     ];
     const field = await vscode.window.showQuickPick(fields, {
-      title: `编辑「${cmd.name}」`,
+      title: `Edit "${cmd.name}"`,
       ignoreFocusOut: true,
     });
-    if (!field || field.label.includes('完成')) {
+    if (!field || field.label.includes('Done')) {
       return;
     }
 
-    if (field.label === '名称') {
+    if (field.label === 'Name') {
       const value = await vscode.window.showInputBox({
-        title: '名称',
+        title: 'Name',
         value: cmd.name,
         ignoreFocusOut: true,
-        validateInput: input => (input.trim() ? undefined : '名称不能为空'),
+        validateInput: input => (input.trim() ? undefined : 'Name cannot be empty'),
       });
       if (value === undefined) {
         continue;
       }
       cmd = { ...cmd, name: value.trim() };
       store.update(cmd);
-    } else if (field.label === '命令 ID') {
+    } else if (field.label === 'Command ID') {
       const all = await vscode.commands.getCommands(true);
       const value = await vscode.window.showInputBox({
-        title: '命令 ID',
+        title: 'Command ID',
         value: cmd.command,
         ignoreFocusOut: true,
         validateInput: input =>
-          all.includes(input.trim()) ? undefined : '当前环境没有这个命令 ID',
+          all.includes(input.trim()) ? undefined : 'This command ID is not available',
       });
       if (value === undefined) {
         continue;
       }
       cmd = { ...cmd, command: value.trim() };
       store.update(cmd);
-    } else if (field.label === '参数') {
+    } else if (field.label === 'Arguments') {
       const value = await vscode.window.showInputBox({
-        title: '参数（JSON 数组，留空表示无参数）',
+        title: 'Arguments (JSON array; empty means no arguments)',
         value: cmd.args?.length ? JSON.stringify(cmd.args) : '',
         placeHolder: '["editor.fontSize"]',
         ignoreFocusOut: true,
@@ -385,9 +385,9 @@ export async function editCommand(store: CommandStore, id?: string): Promise<voi
       }
       cmd = { ...cmd, args: parseArgs(value) };
       store.update(cmd);
-    } else if (field.label === '分组') {
+    } else if (field.label === 'Group') {
       const value = await vscode.window.showInputBox({
-        title: '分组（留空表示不分组）',
+        title: 'Group (empty means no group)',
         value: cmd.group ?? '',
         ignoreFocusOut: true,
       });
@@ -396,10 +396,10 @@ export async function editCommand(store: CommandStore, id?: string): Promise<voi
       }
       cmd = { ...cmd, group: value.trim() || undefined };
       store.update(cmd);
-    } else if (field.label.startsWith('移动到')) {
+    } else if (field.label.startsWith('Move to ')) {
       const target: Scope = cmd.scope === 'global' ? 'workspace' : 'global';
       if (target === 'workspace' && !vscode.workspace.workspaceFolders?.length) {
-        void vscode.window.showWarningMessage('当前没有打开文件夹，无法移动到工作区');
+        void vscode.window.showWarningMessage('Open a folder before moving an entry to workspace scope.');
         continue;
       }
       store.remove(cmd);
@@ -415,9 +415,9 @@ function validateArgs(value: string): string | undefined {
     return undefined;
   }
   try {
-    return Array.isArray(JSON.parse(text)) ? undefined : '必须是 JSON 数组';
+    return Array.isArray(JSON.parse(text)) ? undefined : 'Must be a JSON array';
   } catch {
-    return 'JSON 解析失败';
+    return 'JSON parse failed';
   }
 }
 
@@ -437,7 +437,7 @@ async function pickEntry(
     cmd,
   }));
   if (!items.length) {
-    void vscode.window.showInformationMessage('还没有自定义命令');
+    void vscode.window.showInformationMessage('No shelf commands yet.');
     return undefined;
   }
   const picked = await vscode.window.showQuickPick(items, {
@@ -451,7 +451,7 @@ async function pickEntry(
 export async function removeCommand(store: CommandStore, id?: string): Promise<void> {
   let cmd = id ? store.find(id) : undefined;
   if (!cmd) {
-    cmd = await pickEntry(store, '删除命令 · 选择条目');
+    cmd = await pickEntry(store, 'Delete Command · Select an entry');
   }
   if (!cmd) {
     return;
@@ -461,22 +461,22 @@ export async function removeCommand(store: CommandStore, id?: string): Promise<v
     .get<boolean>('confirmDelete', true);
   if (confirm) {
     const answer = await vscode.window.showWarningMessage(
-      `删除「${cmd.name}」？`,
-      { modal: true, detail: `${cmd.command}（${cmd.scope === 'global' ? '全局' : '工作区'}）` },
-      '删除',
+      `Delete "${cmd.name}"?`,
+      { modal: true, detail: `${cmd.command} (${cmd.scope})` },
+      'Delete',
     );
-    if (answer !== '删除') {
+    if (answer !== 'Delete') {
       return;
     }
   }
   store.remove(cmd);
-  void vscode.window.showInformationMessage(`已删除「${cmd.name}」`);
+  void vscode.window.showInformationMessage(`Deleted "${cmd.name}"`);
 }
 
 export async function bindKey(store: CommandStore, id?: string): Promise<void> {
   let cmd = id ? store.find(id) : undefined;
   if (!cmd) {
-    cmd = await pickEntry(store, '绑定快捷键 · 选择条目');
+    cmd = await pickEntry(store, 'Bind Keybinding · Select an entry');
   }
   if (!cmd) {
     return;
@@ -486,27 +486,27 @@ export async function bindKey(store: CommandStore, id?: string): Promise<void> {
     `@command:commandShelf.dyn.${cmd.id}`,
   );
   const action = await vscode.window.showInformationMessage(
-    `已打开快捷键设置并定位到「自定义: ${cmd.name}」`,
-    '复制命令 ID',
+    `Keyboard Shortcuts opened for "Shelf: ${cmd.name}".`,
+    'Copy Command ID',
   );
-  if (action === '复制命令 ID') {
+  if (action === 'Copy Command ID') {
     await vscode.env.clipboard.writeText(`commandShelf.dyn.${cmd.id}`);
-    void vscode.window.showInformationMessage('命令 ID 已复制');
+    void vscode.window.showInformationMessage('Command ID copied.');
   }
 }
 
 async function ioMenu(store: CommandStore): Promise<void> {
   const picked = await vscode.window.showQuickPick(
     [
-      { label: '$(arrow-down) 导入…', description: '从 JSON 文件导入到全局' },
-      { label: '$(arrow-up) 导出…', description: '导出全部命令到 JSON' },
+      { label: '$(arrow-down) Import…', description: 'Import commands from a JSON file' },
+      { label: '$(arrow-up) Export…', description: 'Export all commands to JSON' },
     ],
-    { title: '导入 / 导出', ignoreFocusOut: true },
+    { title: 'Import / Export', ignoreFocusOut: true },
   );
   if (!picked) {
     return;
   }
-  if (picked.label.includes('导入')) {
+  if (picked.label.includes('Import')) {
     await importCommands(store);
   } else {
     await exportCommands(store);
@@ -516,9 +516,9 @@ async function ioMenu(store: CommandStore): Promise<void> {
 export async function exportCommands(store: CommandStore): Promise<void> {
   const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
   const target = await vscode.window.showSaveDialog({
-    defaultUri: vscode.Uri.file(path.join(os.homedir(), `custom-commands-${stamp}.json`)),
+    defaultUri: vscode.Uri.file(path.join(os.homedir(), `command-shelf-${stamp}.json`)),
     filters: { JSON: ['json'] },
-    title: '导出自定义命令',
+    title: 'Export Shelf Commands',
   });
   if (!target) {
     return;
@@ -533,14 +533,14 @@ export async function exportCommands(store: CommandStore): Promise<void> {
     ),
     'utf8',
   );
-  void vscode.window.showInformationMessage(`已导出 ${commands.length} 条命令`);
+  void vscode.window.showInformationMessage(`Exported ${commands.length} commands.`);
 }
 
 export async function importCommands(store: CommandStore): Promise<void> {
   const picked = await vscode.window.showOpenDialog({
     canSelectMany: false,
     filters: { JSON: ['json'] },
-    title: '导入自定义命令',
+    title: 'Import Shelf Commands',
   });
   if (!picked?.length) {
     return;
@@ -551,7 +551,7 @@ export async function importCommands(store: CommandStore): Promise<void> {
     raw = JSON.parse(fs.readFileSync(picked[0].fsPath, 'utf8'));
   } catch (err) {
     void vscode.window.showErrorMessage(
-      `读取失败：${err instanceof Error ? err.message : String(err)}`,
+      `Read failed: ${err instanceof Error ? err.message : String(err)}`,
     );
     return;
   }
@@ -582,22 +582,22 @@ export async function importCommands(store: CommandStore): Promise<void> {
     });
   }
   if (!incoming.length) {
-    void vscode.window.showWarningMessage('文件里没有可导入的命令');
+    void vscode.window.showWarningMessage('No importable commands found in the file.');
     return;
   }
 
   const mode = await vscode.window.showQuickPick(
     [
-      { label: '合并', description: '保留现有条目，重复 id 自动换新 id' },
-      { label: '替换', description: '清空全局列表后导入' },
+      { label: 'Merge', description: 'Keep existing entries; duplicated IDs get new IDs' },
+      { label: 'Replace', description: 'Clear the global list before importing' },
     ],
-    { title: `导入 ${incoming.length} 条命令`, ignoreFocusOut: true },
+    { title: `Import ${incoming.length} commands`, ignoreFocusOut: true },
   );
   if (!mode) {
     return;
   }
 
-  if (mode.label === '替换') {
+  if (mode.label === 'Replace') {
     store.replaceGlobal(incoming);
   } else {
     const globalItems = store.all().filter(item => item.scope === 'global');
@@ -608,5 +608,5 @@ export async function importCommands(store: CommandStore): Promise<void> {
     ];
     store.replaceGlobal(merged);
   }
-  void vscode.window.showInformationMessage(`已导入 ${incoming.length} 条命令`);
+  void vscode.window.showInformationMessage(`Imported ${incoming.length} commands.`);
 }

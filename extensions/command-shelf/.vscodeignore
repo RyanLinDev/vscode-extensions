@@ -1,0 +1,9 @@
+.vscode/**
+src/**
+test/**
+media/make_icon.py
+tsconfig.json
+node_modules/**
+out/**/*.map
+.gitignore
+**/*.vsix
