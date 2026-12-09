@@ -1,0 +1,317 @@
+{
+  "name": "cjson-toolkit",
+  "displayName": "cJSON 工具箱（JSON ↔ C 代码）",
+  "description": "ESP32 cJSON 三件套：JSON 字符串 → cJSON 构建代码；cJSON C 代码 → JSON 树预览；JSON + 键 → 取值代码。",
+  "version": "0.2.0",
+  "publisher": "hermes",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Formatters",
+    "Other"
+  ],
+  "keywords": [
+    "cjson",
+    "esp32",
+    "esp-idf",
+    "json",
+    "codegen",
+    "preview"
+  ],
+  "activationEvents": [
+    "onCommand:cjsonToolkit.menu",
+    "onCommand:cjsonToolkit.openGenerator",
+    "onCommand:cjsonToolkit.previewJson",
+    "onCommand:cjsonToolkit.openKeyAccess",
+    "onCommand:cjsonToolkit.jsonToC",
+    "onCommand:cjsonToolkit.jsonToCClipboard",
+    "onCommand:cjsonToolkit.keyAccess",
+    "onCommand:cjsonToolkit.keyAccessClipboard"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "cjsonToolkit.menu",
+        "title": "cJSON: 打开工具箱菜单（JSON ↔ C 全部功能）",
+        "category": "cJSON",
+        "icon": "$(json)"
+      },
+      {
+        "command": "cjsonToolkit.openGenerator",
+        "title": "cJSON: JSON → C 代码生成器",
+        "category": "cJSON",
+        "icon": "$(code)"
+      },
+      {
+        "command": "cjsonToolkit.previewJson",
+        "title": "cJSON: C 代码 → JSON 预览",
+        "category": "cJSON",
+        "icon": "$(json)"
+      },
+      {
+        "command": "cjsonToolkit.openKeyAccess",
+        "title": "cJSON: JSON 取值代码生成器（选键出代码）",
+        "category": "cJSON",
+        "icon": "$(symbol-field)"
+      },
+      {
+        "command": "cjsonToolkit.keyAccess",
+        "title": "cJSON: 选中 JSON → 选键生成取值代码（插入）",
+        "category": "cJSON",
+        "icon": "$(symbol-field)"
+      },
+      {
+        "command": "cjsonToolkit.keyAccessClipboard",
+        "title": "cJSON: 选中 JSON → 选键生成取值代码（复制）",
+        "category": "cJSON"
+      },
+      {
+        "command": "cjsonToolkit.jsonToC",
+        "title": "cJSON: 选中的 JSON 生成 C 代码并插入",
+        "category": "cJSON"
+      },
+      {
+        "command": "cjsonToolkit.jsonToCClipboard",
+        "title": "cJSON: 选中的 JSON 生成 C 代码并复制",
+        "category": "cJSON"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "cjsonToolkit.jsonToC",
+        "key": "ctrl+alt+j",
+        "mac": "cmd+alt+j",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "cjsonToolkit.openGenerator",
+        "key": "ctrl+alt+k",
+        "mac": "cmd+alt+k"
+      },
+      {
+        "command": "cjsonToolkit.previewJson",
+        "key": "ctrl+shift+j",
+        "mac": "cmd+shift+j"
+      },
+      {
+        "command": "cjsonToolkit.keyAccess",
+        "key": "ctrl+alt+l",
+        "mac": "cmd+alt+l",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "cjsonToolkit.openKeyAccess",
+        "key": "ctrl+shift+l",
+        "mac": "cmd+shift+l"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "cjsonToolkit.jsonToC",
+          "when": "editorHasSelection",
+          "group": "cjson@1"
+        },
+        {
+          "command": "cjsonToolkit.jsonToCClipboard",
+          "when": "editorHasSelection",
+          "group": "cjson@2"
+        },
+        {
+          "command": "cjsonToolkit.previewJson",
+          "when": "resourceExtname =~ /\\.(c|h|cpp|hpp)$/",
+          "group": "cjson@3"
+        },
+        {
+          "command": "cjsonToolkit.keyAccess",
+          "when": "editorHasSelection || editorLangId == json",
+          "group": "cjson@4"
+        },
+        {
+          "command": "cjsonToolkit.keyAccessClipboard",
+          "when": "editorHasSelection || editorLangId == json",
+          "group": "cjson@5"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "cjsonToolkit.menu",
+          "when": "editorHasSelection || editorLangId == json || resourceExtname =~ /\\.(c|h|cpp|hpp)$/",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "cJSON 工具箱",
+      "properties": {
+        "cjsonToolkit.rootVar": {
+          "type": "string",
+          "default": "root",
+          "description": "生成代码时的根变量名，例如 root → cJSON* root = cJSON_CreateObject();"
+        },
+        "cjsonToolkit.indent": {
+          "type": "string",
+          "enum": [
+            "    ",
+            "  ",
+            "\t"
+          ],
+          "enumDescriptions": [
+            "4 个空格",
+            "2 个空格",
+            "Tab"
+          ],
+          "default": "    ",
+          "description": "生成的代码缩进方式"
+        },
+        "cjsonToolkit.pointerStyle": {
+          "type": "string",
+          "enum": [
+            "right",
+            "left"
+          ],
+          "enumDescriptions": [
+            "cJSON* root",
+            "cJSON *root"
+          ],
+          "default": "right",
+          "description": "指针星号的位置"
+        },
+        "cjsonToolkit.boolStyle": {
+          "type": "string",
+          "enum": [
+            "bool",
+            "truefalse"
+          ],
+          "enumDescriptions": [
+            "cJSON_AddBoolToObject(root, \"ok\", true);",
+            "cJSON_AddTrueToObject(root, \"ok\");"
+          ],
+          "default": "bool",
+          "description": "bool 值的生成风格"
+        },
+        "cjsonToolkit.wrapInFunction": {
+          "type": "boolean",
+          "default": false,
+          "description": "把生成结果包进一个 cJSON* json_build(void) { ... return root; } 函数壳"
+        },
+        "cjsonToolkit.functionName": {
+          "type": "string",
+          "default": "json_build",
+          "description": "函数壳的函数名（wrapInFunction 为 true 时生效）"
+        },
+        "cjsonToolkit.includeNullCheck": {
+          "type": "boolean",
+          "default": true,
+          "description": "函数壳内插入 if (root == NULL) { return NULL; }（仅函数壳生效）"
+        },
+        "cjsonToolkit.includeDelete": {
+          "type": "boolean",
+          "default": false,
+          "description": "末尾生成 cJSON_Delete(root);（要返回对象给别人用就关掉）"
+        },
+        "cjsonToolkit.escapeNonAscii": {
+          "type": "boolean",
+          "default": false,
+          "description": "中文等非 ASCII 字符转成 \\xNN 转义；默认保留 UTF-8 原文（ESP-IDF 源码为 UTF-8 时更可读）"
+        },
+        "cjsonToolkit.accessStyle": {
+          "type": "string",
+          "enum": [
+            "guard",
+            "compact",
+            "direct"
+          ],
+          "enumDescriptions": [
+            "逐级判空：每级一个变量 + 检查，缺失时按「缺失时」处理（最稳）",
+            "紧凑链式：每级 `父 ? 取子 : NULL` 一行，末尾一次类型校验 + 默认值兜底",
+            "一条到底：单表达式直接取值，不判空（字段一定有保障时才用）"
+          ],
+          "default": "guard",
+          "description": "取值代码的生成风格（功能三）"
+        },
+        "cjsonToolkit.accessMissing": {
+          "type": "string",
+          "enum": [
+            "return",
+            "goto",
+            "default"
+          ],
+          "enumDescriptions": [
+            "return 一个表达式（如 ESP_ERR_INVALID_ARG）",
+            "goto 一个标签",
+            "用默认值继续，不提前返回"
+          ],
+          "default": "return",
+          "description": "键缺失或类型不符时怎么办（仅「逐级判空」风格生效）"
+        },
+        "cjsonToolkit.accessReturnExpr": {
+          "type": "string",
+          "default": "ESP_ERR_INVALID_ARG",
+          "description": "缺失时 return 的表达式（如 ESP_ERR_INVALID_ARG、-1、NULL）"
+        },
+        "cjsonToolkit.accessGotoLabel": {
+          "type": "string",
+          "default": "fail",
+          "description": "缺失时 goto 的标签名"
+        },
+        "cjsonToolkit.accessDefaultExpr": {
+          "type": "string",
+          "default": "",
+          "description": "缺失时用的默认值表达式；留空则按类型给（字符串 NULL、数字 0、bool false）"
+        },
+        "cjsonToolkit.accessType": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "string",
+            "int",
+            "double",
+            "bool",
+            "null",
+            "object",
+            "array"
+          ],
+          "enumDescriptions": [
+            "按该键在 JSON 里的实际类型推断",
+            "取成 const char*（valuestring）",
+            "取成 int（valueint）",
+            "取成 double（valuedouble）",
+            "取成 bool（cJSON_IsTrue）",
+            "取成 bool：这个键是不是 null（cJSON_IsNull）",
+            "取成节点本身（cJSON*），后面自己再取",
+            "取成数组节点，并可带长度变量"
+          ],
+          "default": "auto",
+          "description": "取值的目标类型"
+        },
+        "cjsonToolkit.accessCaseSensitive": {
+          "type": "boolean",
+          "default": true,
+          "description": "用 cJSON_GetObjectItemCaseSensitive（推荐）；关掉则用 cJSON_GetObjectItem"
+        },
+        "cjsonToolkit.accessArraySize": {
+          "type": "boolean",
+          "default": true,
+          "description": "目标类型是数组时，额外生成 int x_len = cJSON_GetArraySize(x);"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "test": "node test/run-all.js",
+    "package": "npx --yes @vscode/vsce package --allow-missing-repository"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.90.0",
+    "typescript": "^5.4.0"
+  }
+}

@@ -7,6 +7,7 @@ Personal VSCode extensions by RyanLin.
 | Extension | Path | Description |
 | --- | --- | --- |
 | Command Shelf | `extensions/command-shelf` | Save VSCode commands as named entries; run them from the right-click menu, edit or delete them, and bind keyboard shortcuts. |
+| cJSON Toolkit | `extensions/cjson-toolkit` | ESP32 cJSON toolkit: JSON → cJSON builder code, cJSON C code → JSON tree preview, and JSON key → accessor code generation. |
 
 ## Repo Layout
 
